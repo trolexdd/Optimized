@@ -18,10 +18,10 @@ typedef struct {
     int n_letters;
     bool leading[26];
     long long coef[26];
-    char ops[MAX_WORDS];        /* ops[i] - operator between words i and i+1 (left side) */
-    bool all_plus;              /* only '+' -> fast column-wise search */
-    int n_cols;                 /* max word length */
-    int col_end[MAX_LEN];       /* index in letter[] after which column c is fully assigned */
+    char ops[MAX_WORDS];        
+    bool all_plus;              
+    int n_cols;                 
+    int col_end[MAX_LEN];      
 } Rebus;
 
 static void parse(const char *s, Rebus *r) {
@@ -55,7 +55,7 @@ static void parse(const char *s, Rebus *r) {
             if (*p == '\0') break;
         }
     }
-    /* letters ordered by column, starting from the units column */
+    
     int maxlen = 0;
     for (int i = 0; i < r->n_words; i++) {
         int L = (int)strlen(r->words[i]);
@@ -84,7 +84,7 @@ static void parse(const char *s, Rebus *r) {
 
 static int col_carry[MAX_LEN + 1];
 
-/* checks column c, given the carry from column c-1 */
+
 static bool column_ok(const Rebus* r, int c) {
     int sum = col_carry[c];
     for (int i = 0; i < r->n_words - 1; i++) {
@@ -109,7 +109,7 @@ static bool permute(const Rebus* r, int pos, int col) {
         used[d] = true;
         digit[r->letter[pos] - 'A'] = d;
 
-        /* check every column that became complete (a column may add no new letters) */
+        
         int c = col;
         bool ok = true;
         while (c < r->n_cols && pos + 1 == r->col_end[c]) {
@@ -122,7 +122,6 @@ static bool permute(const Rebus* r, int pos, int col) {
     return false;
 }
 
-/* ---- general case: + - * / (usual precedence, division must be exact) ---- */
 static bool word_value(const char* w, long long* out) {
     long long v = 0;
     for (; *w; w++) v = v * 10 + digit[*w - 'A'];
@@ -131,7 +130,7 @@ static bool word_value(const char* w, long long* out) {
 }
 
 static bool check_general(const Rebus* r) {
-    int n = r->n_words - 1;                  /* operands on the left side */
+    int n = r->n_words - 1;                  
     long long total = 0, term;
     char sign = '+';
     word_value(r->words[0], &term);
@@ -143,7 +142,7 @@ static bool check_general(const Rebus* r) {
         else if (op == '/') {
             if (v == 0 || term % v != 0) return false;
             term /= v;
-        } else {                               /* + or -: finish the current term */
+        } else {                               
             total += (sign == '+') ? term : -term;
             sign = op;
             term = v;
